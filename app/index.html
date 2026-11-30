@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Tirekick workbench</title>
-<meta name="description" content="Tirekick on your phone: what to list something for and where, the most to pay for a find, questions for the seller, a safety checklist, and your finds from bought to sold. Works offline, and nothing leaves your phone.">
+<meta name="description" content="Tirekick on your phone: what to list something for and where, the most to pay for a find, questions for the seller, a safety checklist, and your finds from bought to sold. Works offline, and nothing leaves your phone unless you add your own AI.">
 <meta name="theme-color" content="#1C2433">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -32,6 +32,13 @@
       <label>Paid $ <input id="sell-paid" type="number" min="0" step="any" inputmode="decimal" placeholder="If resale"></label>
       <label class="cl wide"><input type="checkbox" id="sell-local"> Local pickup only</label>
     </form>
+    <div class="ai-row" id="sell-ai" hidden>
+      <button type="button" id="sell-est">Estimate with your AI</button>
+      <button type="button" id="sell-photo">From a photo</button>
+      <input type="file" id="sell-photo-file" accept="image/*" hidden>
+    </div>
+    <p class="hint" id="sell-ai-off">Have a Claude API key? Add it under <a href="#ai-h">Your AI</a> below for a price estimate and From a photo.</p>
+    <p class="note" id="sell-ai-note" role="status"></p>
     <p class="hint sold-how">Sells for: the typical price it sold for (for a broken one, what broken ones sold for). <a id="sell-link" href="https://www.ebay.com/sch/i.html?LH_Sold=1&amp;LH_Complete=1" target="_blank" rel="noopener noreferrer">See its eBay sales</a> and take the middle one.</p>
     <div class="sell-asks" id="sell-asks"></div>
     <div class="out sell-out" id="sell-out" aria-live="polite"></div>
@@ -88,6 +95,19 @@
     </details>
   </section>
 
+  <section class="card" aria-labelledby="ai-h">
+    <h2 id="ai-h">Your AI <span class="sub">optional</span></h2>
+    <p class="hint">Everything above works without it. With your own Claude API key, Sell something can estimate a price (labeled as an estimate, with a tap to eBay's sales to check it) and name something from a photo. What you type or the photo goes from this phone to Anthropic, only when you press one of those buttons. Your key stays on this phone and is never in a saved copy. A key with a spending limit is a good idea.</p>
+    <form id="ai-form" autocomplete="off">
+      <label class="wide">Claude API key <input id="ai-key" type="password" placeholder="sk-ant-…" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+    </form>
+    <div class="copy-row">
+      <button type="button" id="ai-save">Save the key</button>
+      <button type="button" id="ai-clear">Remove the key</button>
+    </div>
+    <p class="note" id="ai-status" role="status"></p>
+  </section>
+
   <section class="card" aria-labelledby="backup-h">
     <h2 id="backup-h">Keep a copy</h2>
     <p class="hint" id="keep-why">Your finds are kept only on this phone. Save a copy now and then: it's the same file Tirekick on your computer restores in its settings, and that file (a backup from your computer) opens here too.</p>
@@ -100,13 +120,14 @@
   </section>
 
   <footer>
-    <a href="../">tirekick.app</a> · <a href="../privacy.html">Privacy</a> · Works offline once opened. No account, and nothing is sent anywhere.
+    <a href="../">tirekick.app</a> · <a href="../privacy.html">Privacy</a> · Works offline once opened. No account, and nothing is sent anywhere unless you add your own AI.
   </footer>
 </main>
 <script src="lib/sites.js"></script>
 <script src="lib/shared.js"></script>
 <script src="lib/rules.js"></script>
 <script src="lib/adapters.js"></script>
+<script src="ai.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

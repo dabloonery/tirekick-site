@@ -1,7 +1,7 @@
 {
   "name": "Tirekick workbench",
   "short_name": "Tirekick",
-  "description": "What to list something for and where, the most to pay for a find, and your finds from bought to sold. Works offline; nothing leaves your phone.",
+  "description": "What to list something for and where, the most to pay for a find, and your finds from bought to sold. Works offline; nothing leaves your phone unless you add your own AI.",
   "id": "/app/",
   "start_url": "./",
   "scope": "./",
