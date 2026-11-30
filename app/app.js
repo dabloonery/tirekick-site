@@ -1,7 +1,8 @@
 // Tirekick's workbench on a phone (tirekick.app/app/): the flip check with a sold price you type, questions for the
 // seller and a safety checklist, and your finds from Weighing up to Sold. It runs the extension's own rules
 // (lib/sites.js, rules.js and shared.js are copies, see scripts/phone-sync.mjs) and keeps everything in this browser's
-// storage. Nothing is fetched or sent: the only way out is a file you save. Plan: docs/ROADMAP.md, Brief 9, "Phones".
+// storage. Nothing is fetched or sent, except by your own AI if you add a key (ai.js, only when you press its buttons);
+// otherwise the only way out is a file you save. Plan: docs/ROADMAP.md, Brief 9, "Phones".
 (() => {
   const S = self.TKShared;
   const R = self.TKRules;
@@ -127,6 +128,9 @@
   // each leaves you. Add to workbench keeps it as Listed, as on the computer.
   const sellQ = $("#sell-q"), sellSold = $("#sell-sold"), sellPaid = $("#sell-paid"), sellLocal = $("#sell-local");
   const sellAsks = $("#sell-asks"), sellOut = $("#sell-out");
+  // Your AI's estimate, while Sells for still holds it: labeled as one, with the real sales a tap away. Typing a
+  // price of your own takes the label off.
+  let estimated = null;
   const drawSell = () => {
     const q = sellQ.value.trim();
     $("#sell-link").href = soldUrl(q);
@@ -134,6 +138,7 @@
     sellAsks.replaceChildren(...(q && !(sold > 0) ? [h("span", {}, "Put these in the words if they apply, as the price depends on them:"), h("ul", {}, R.sellAsks(q).map((a) => h("li", {}, a)))] : []));
     if (!q || !(sold > 0)) return sellOut.replaceChildren();
     const paid = num(sellPaid);
+    const est = estimated && estimated.typical === sold ? estimated : null;
     const market = { median: sold, n: 0, confidence: "rough", query: q };
     const p = R.sellPrices(market, { title: q, feePct: settings.fee, paid, profit: settings.profit, local: sellLocal.checked || null });
     const keepLine = (x) => (x.keep >= 0 ? `you keep ~${money(x.keep)}` : `a ~${money(-x.keep)} loss`);
@@ -143,15 +148,16 @@
     const add = h("button", { type: "button", class: "primary" }, "Add to workbench");
     add.addEventListener("click", () => {
       const was = Object.entries(finds).find(([, r]) => r.t.toLowerCase() === q.toLowerCase());
-      const find = { ...(was ? was[1] : {}), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: p.listAt.price, fp: p.fast.price, lo: p.floor?.price ?? null, lc: p.local, sold, sa: Date.now(), r: true, a0: was?.[1].a0 || Date.now() };
+      const find = { ...(was ? was[1] : {}), ...(est && !was?.[1].note && { note: `Sells-for price is your AI's estimate (~${money(sold)}), not real sales` }), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: p.listAt.price, fp: p.fast.price, lo: p.floor?.price ?? null, lc: p.local, sold, sa: Date.now(), r: true, a0: was?.[1].a0 || Date.now() };
       edit({ set: { [was ? was[0] : S.newFindKey()]: find } });
       add.textContent = was ? "Updated on the workbench" : "Added, as Listed";
     });
     sellOut.replaceChildren(
       ...[
+        est ? h("p", { class: "est" }, h("b", {}, `Your AI's estimate: about ${money(sold)}`), est.high > est.low ? ` (usually ${money(est.low)} to ${money(est.high)})` : "", est.sure === "partly" ? ", and it isn't sure of this exact one" : "", `. ${est.why ? est.why.replace(/\.?$/, ". ") : ""}It's not from real sales: `, h("a", { href: soldUrl(q), target: "_blank", rel: "noopener noreferrer" }, "check eBay's sales"), " and change Sells for if they differ.") : null,
         h("div", { class: "mgrid" }, cellOf("List at", p.listAt), cellOf("Sell fast", p.fast), p.floor ? cellOf("Your lowest", p.floor) : h("div", { class: "mcell" }, h("span", {}, "Your lowest"), h("span", {}, "Bought it to resell? Type what you paid."))),
         p.under ? h("p", { class: "warn" }, `To keep your ${money(settings.profit)} you'd need ${money(p.floor.price)}, more than it usually sells for.`) : null,
-        h("p", { class: "basis" }, `From the ${money(sold)} you typed.${p.basis.replace(/^From [^.]*\./, "")} List at leaves room for offers.`),
+        h("p", { class: "basis" }, `From ${est ? "your AI's estimate of" : "the"} ${money(sold)}${est ? "" : " you typed"}.${p.basis.replace(/^From [^.]*\./, "")} List at leaves room for offers.`),
         h("p", {}, h("b", {}, "Where: "), where.why),
         h("div", {}, h("b", {}, "Title"), h("code", {}, title), h("button", { type: "button", onclick: (e) => copyText(e.currentTarget, title, "Title copied") }, "Copy the title")),
         h("div", {}, h("b", {}, "Photos and what to say"), h("ul", {}, R.sellTips(q).map((t) => h("li", {}, t)))),
@@ -159,9 +165,89 @@
       ].filter(Boolean)
     );
   };
-  for (const el of [sellQ, sellSold, sellPaid]) el.addEventListener("input", drawSell);
+  for (const el of [sellQ, sellPaid]) el.addEventListener("input", drawSell);
+  sellSold.addEventListener("input", () => ((estimated = null), drawSell()));
   sellLocal.addEventListener("change", drawSell);
   $("#sell-form").addEventListener("submit", (e) => e.preventDefault());
+
+  // ---------- your own AI (ai.js) ----------
+  // Off until you save a Claude API key. Then Sell something has Estimate with your AI (fills Sells for, labeled) and
+  // From a photo (fills the words, never a price).
+  const AI = self.TKPhoneAI;
+  const aiNote = (t) => ($("#sell-ai-note").textContent = t);
+  const drawAI = () => {
+    const on = !!AI.getKey();
+    $("#sell-ai").hidden = !on;
+    $("#sell-ai-off").hidden = on;
+    $("#ai-key").placeholder = on ? "Saved on this phone" : "sk-ant-…";
+  };
+  const busy = async (btn, label, work) => {
+    if (btn.disabled) return;
+    const was = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = label;
+    try {
+      await work();
+    } catch (e) {
+      aiNote(e?.message || "Your AI couldn't do that. Try again.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = was;
+    }
+  };
+  $("#sell-est").addEventListener("click", (e) => {
+    const q = sellQ.value.trim();
+    if (!q) return aiNote("Type what you're selling first, as exactly as you can (brand, model, size).");
+    busy(e.currentTarget, "Estimating…", async () => {
+      aiNote("");
+      const r = await AI.estimate(q);
+      if (sellQ.value.trim() !== q) return;
+      if (!r) return aiNote("Your AI doesn't know what that sells for. Check eBay's sales and type it in.");
+      estimated = r;
+      sellSold.value = String(r.typical);
+      drawSell();
+    });
+  });
+  $("#sell-photo").addEventListener("click", () => $("#sell-photo-file").click());
+  $("#sell-photo-file").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    busy($("#sell-photo"), "Looking…", async () => {
+      aiNote("");
+      // Shrunk to 1024 pixels on the long side before it goes (smaller and cheaper, and plenty to read a label).
+      let bmp;
+      try {
+        bmp = await createImageBitmap(file);
+      } catch {
+        throw new Error("That file isn't a photo this phone can open.");
+      }
+      const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+      const cv = h("canvas", { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      const r = await AI.nameFromPhoto(cv.toDataURL("image/jpeg", 0.85));
+      if (!r.words || r.sure === "no") return aiNote("Your AI couldn't tell what that is. Type what it is instead.");
+      sellQ.value = r.words;
+      estimated = null;
+      sellSold.value = "";
+      drawSell();
+      aiNote(`Named from your photo${r.sure === "partly" ? ", but it isn't sure of the exact model: add the brand, model and size if you know them" : ": check it's the exact model"}.${r.details.length ? ` It noticed: ${r.details.join("; ")}.` : ""}`);
+    });
+  });
+  $("#ai-save").addEventListener("click", () => {
+    const k = $("#ai-key").value.trim();
+    if (!/^sk-ant-[\w-]{10,}$/.test(k)) return ($("#ai-status").textContent = "That doesn't look like a Claude API key (they start with sk-ant-).");
+    $("#ai-status").textContent = AI.setKey(k) ? "Saved on this phone. Estimate with your AI and From a photo are in Sell something." : "This browser isn't letting Tirekick keep it (a private window?).";
+    $("#ai-key").value = "";
+    drawAI();
+  });
+  $("#ai-clear").addEventListener("click", () => {
+    AI.setKey("");
+    $("#ai-key").value = "";
+    $("#ai-status").textContent = "Removed. Nothing goes to your AI now.";
+    drawAI();
+  });
+  $("#ai-form").addEventListener("submit", (e) => (e.preventDefault(), $("#ai-save").click()));
 
   // ---------- scam signs in pasted listing text ----------
   // The extension's own checks on text you paste: taking the deal off the site (TK.offSite, Craigslist's own rules
@@ -374,6 +460,7 @@
   });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+  drawAI();
   drawCheck();
   drawSell();
   drawSigns();
