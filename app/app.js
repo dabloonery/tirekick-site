@@ -128,17 +128,32 @@
   // each leaves you. Add to workbench keeps it as Listed, as on the computer.
   const sellQ = $("#sell-q"), sellSold = $("#sell-sold"), sellPaid = $("#sell-paid"), sellLocal = $("#sell-local");
   const sellAsks = $("#sell-asks"), sellOut = $("#sell-out");
-  // Your AI's estimate, while Sells for still holds it: labeled as one, with the real sales a tap away. Typing a
-  // price of your own takes the label off.
+  // Your AI's estimate, for the words it was asked about: shown as a hint beside Sells for, never put in it, with the
+  // real sales a tap away. You type the price (docs/ROADMAP.md, sell helper: every price from real sales).
   let estimated = null;
+  const drawEst = (q) => {
+    const box = $("#sell-est-out");
+    const e = estimated && estimated.q === q ? estimated : null;
+    box.hidden = !e;
+    if (!e) return box.replaceChildren();
+    box.replaceChildren(
+      h("b", {}, `Your AI's estimate: about ${money(e.typical)}`),
+      e.high > e.low ? ` (usually ${money(e.low)} to ${money(e.high)})` : "",
+      e.sure === "partly" ? ", and it isn't sure of this exact one" : "",
+      `. ${e.why ? e.why.replace(/\.?$/, ". ") : ""}It's not from real sales, so it doesn't go in Sells for. `,
+      h("a", { href: soldUrl(q), target: "_blank", rel: "noopener noreferrer" }, "See its eBay sales"),
+      " and type the middle one in Sells for."
+    );
+  };
   const drawSell = () => {
     const q = sellQ.value.trim();
     $("#sell-link").href = soldUrl(q);
+    drawEst(q);
     const sold = num(sellSold);
     sellAsks.replaceChildren(...(q && !(sold > 0) ? [h("span", {}, "Put these in the words if they apply, as the price depends on them:"), h("ul", {}, R.sellAsks(q).map((a) => h("li", {}, a)))] : []));
     if (!q || !(sold > 0)) return sellOut.replaceChildren();
     const paid = num(sellPaid);
-    const est = estimated && estimated.typical === sold ? estimated : null;
+    const est = estimated && estimated.q === q && estimated.typical === sold ? estimated : null;
     const market = { median: sold, n: 0, confidence: "rough", query: q };
     const p = R.sellPrices(market, { title: q, feePct: settings.fee, paid, profit: settings.profit, local: sellLocal.checked || null });
     const keepLine = (x) => (x.keep >= 0 ? `you keep ~${money(x.keep)}` : `a ~${money(-x.keep)} loss`);
@@ -148,16 +163,15 @@
     const add = h("button", { type: "button", class: "primary" }, "Add to workbench");
     add.addEventListener("click", () => {
       const was = Object.entries(finds).find(([, r]) => r.t.toLowerCase() === q.toLowerCase());
-      const find = { ...(was ? was[1] : {}), ...(est && !was?.[1].note && { note: `Sells-for price is your AI's estimate (~${money(sold)}), not real sales` }), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: p.listAt.price, fp: p.fast.price, lo: p.floor?.price ?? null, lc: p.local, sold, sa: Date.now(), r: true, a0: was?.[1].a0 || Date.now() };
+      const find = { ...(was ? was[1] : {}), ...(est && !was?.[1].note && { note: `Sells-for price is the same as your AI's estimate (~${money(sold)}), not real sales` }), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: p.listAt.price, fp: p.fast.price, lo: p.floor?.price ?? null, lc: p.local, sold, sa: Date.now(), r: true, a0: was?.[1].a0 || Date.now() };
       edit({ set: { [was ? was[0] : S.newFindKey()]: find } });
       add.textContent = was ? "Updated on the workbench" : "Added, as Listed";
     });
     sellOut.replaceChildren(
       ...[
-        est ? h("p", { class: "est" }, h("b", {}, `Your AI's estimate: about ${money(sold)}`), est.high > est.low ? ` (usually ${money(est.low)} to ${money(est.high)})` : "", est.sure === "partly" ? ", and it isn't sure of this exact one" : "", `. ${est.why ? est.why.replace(/\.?$/, ". ") : ""}It's not from real sales: `, h("a", { href: soldUrl(q), target: "_blank", rel: "noopener noreferrer" }, "check eBay's sales"), " and change Sells for if they differ.") : null,
         h("div", { class: "mgrid" }, cellOf("List at", p.listAt), cellOf("Sell fast", p.fast), p.floor ? cellOf("Your lowest", p.floor) : h("div", { class: "mcell" }, h("span", {}, "Your lowest"), h("span", {}, "Bought it to resell? Type what you paid."))),
         p.under ? h("p", { class: "warn" }, `To keep your ${money(settings.profit)} you'd need ${money(p.floor.price)}, more than it usually sells for.`) : null,
-        h("p", { class: "basis" }, `From ${est ? "your AI's estimate of" : "the"} ${money(sold)}${est ? "" : " you typed"}.${p.basis.replace(/^From [^.]*\./, "")} List at leaves room for offers.`),
+        h("p", { class: "basis" }, `From the ${money(sold)} you typed${est ? " (the same as your AI's estimate, not real sales)" : ""}.${p.basis.replace(/^From [^.]*\./, "")} List at leaves room for offers.`),
         h("p", {}, h("b", {}, "Where: "), where.why),
         h("div", {}, h("b", {}, "Title"), h("code", {}, title), h("button", { type: "button", onclick: (e) => copyText(e.currentTarget, title, "Title copied") }, "Copy the title")),
         h("div", {}, h("b", {}, "Photos and what to say"), h("ul", {}, R.sellTips(q).map((t) => h("li", {}, t)))),
@@ -166,12 +180,12 @@
     );
   };
   for (const el of [sellQ, sellPaid]) el.addEventListener("input", drawSell);
-  sellSold.addEventListener("input", () => ((estimated = null), drawSell()));
+  sellSold.addEventListener("input", drawSell);
   sellLocal.addEventListener("change", drawSell);
   $("#sell-form").addEventListener("submit", (e) => e.preventDefault());
 
   // ---------- your own AI (ai.js) ----------
-  // Off until you save a Claude API key. Then Sell something has Estimate with your AI (fills Sells for, labeled) and
+  // Off until you save a Claude API key. Then Sell something has Estimate with your AI (a labeled hint beside Sells for) and
   // From a photo (fills the words, never a price).
   const AI = self.TKPhoneAI;
   const aiNote = (t) => ($("#sell-ai-note").textContent = t);
@@ -203,8 +217,7 @@
       const r = await AI.estimate(q);
       if (sellQ.value.trim() !== q) return;
       if (!r) return aiNote("Your AI doesn't know what that sells for. Check eBay's sales and type it in.");
-      estimated = r;
-      sellSold.value = String(r.typical);
+      estimated = { ...r, q };
       drawSell();
     });
   });
