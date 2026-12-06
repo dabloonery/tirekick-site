@@ -21,7 +21,7 @@ scripts, no tracking, the font served from here. Every link is relative. It live
   own files, and the Claude API only from `ai.js` when you've saved a key and press its buttons (a strict content
   policy in `app/index.html`). Test: `tests/e2e/phone.ts`.
 - `CNAME`: the custom domain, tirekick.app.
-- The contact address is support@tirekick.app. It works once the mailbox is set up.
+- The contact address is support@tirekick.app.
 
 ## Putting it up at tirekick.app
 
