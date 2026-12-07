@@ -170,6 +170,8 @@
     if (f in CHOICES) return CHOICES[f].includes(raw) ? raw : undefined;
     if (typeof raw !== "string") return undefined;
     const v = raw.trim();
+    // A US ZIP code (5 digits, or ZIP+4), or nothing
+    if (f === "shipFrom") return v === "" || /^\d{5}(-\d{4})?$/.test(v) ? v : undefined;
     if (f === "ollamaUrl" || f === "oaiUrl") {
       try {
         const u = new URL(v);
