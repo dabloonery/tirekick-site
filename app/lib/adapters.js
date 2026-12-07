@@ -827,7 +827,7 @@
     const textOf = (id) => id.split(/\s+/).map((x) => doc.getElementById(x)?.textContent || "").join(" ");
     for (const f of fields) {
       if (want(f.getAttribute("aria-label")) || want(f.getAttribute("placeholder"))) return f;
-      const lab = f.closest("label") || (f.id && doc.querySelector(`label[for="${CSS.escape(f.id)}"]`));
+      const lab = f.closest("label") || (f.id ? doc.querySelector(`label[for="${CSS.escape(f.id)}"]`) : null);
       // A label that wraps the field also holds the field's text: its first line is the name
       if (lab && (want(lab.textContent) || want(lab.querySelector("span")?.textContent))) return f;
       if (f.getAttribute("aria-labelledby") && want(textOf(f.getAttribute("aria-labelledby")))) return f;
@@ -842,25 +842,37 @@
     const out = [];
     const clean = (t) => String(t || "").replace(/\s+/g, " ").trim();
     const nameOf = (f) => {
-      const lab = f.closest("label") || (f.id && doc.querySelector(`label[for="${CSS.escape(f.id)}"]`));
+      const lab = f.closest("label") || (f.id ? doc.querySelector(`label[for="${CSS.escape(f.id)}"]`) : null);
       const by = f.getAttribute("aria-labelledby");
       return clean(f.getAttribute("aria-label")) || clean(lab?.querySelector("span")?.textContent || lab?.textContent) || (by ? clean(by.split(/\s+/).map((x) => doc.getElementById(x)?.textContent || "").join(" ")) : "") || clean(f.name);
     };
+    const add = (name, value) => {
+      name = clean(name).slice(0, 60);
+      value = clean(value).slice(0, 120);
+      if (name && value && !FORM_OWN.test(name.toLowerCase()) && out.length < 40 && !out.some(([n]) => n === name)) out.push([name, value]);
+    };
+    // eBay's listing form (real pages, 2026-12): its category is a button (categoryId) with the path under it, and
+    // each item specific is a menu button named attributes.<Name> showing the chosen value; an empty one shows none.
+    const cat = doc.querySelector('button[name="categoryId"]');
+    if (cat) add("Category", `${cat.textContent} ${cat.parentElement?.querySelector(".value-secondary")?.textContent || ""}`);
+    for (const b of doc.querySelectorAll('button[name^="attributes."]')) add(b.name.slice(11), b.querySelector(".se-expand-button__button-text")?.textContent);
     for (const f of doc.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]), select, textarea")) {
-      const name = nameOf(f).slice(0, 60);
-      const value = clean(f.tagName === "SELECT" ? f.selectedOptions?.[0]?.textContent : f.value).slice(0, 120);
-      if (!name || !value || FORM_OWN.test(name.toLowerCase())) continue;
-      out.push([name, value]);
-      if (out.length >= 40) break;
+      add(nameOf(f), f.tagName === "SELECT" ? f.selectedOptions?.[0]?.textContent : f.value);
     }
     return out;
   };
+  // Whether typing into a box shows on the form: a box the page hides (eBay keeps its description's HTML in a hidden
+  // box behind its own editor) is left alone, and its text is copied for you to paste instead.
+  TK.plainBox = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
   // The photos put on the form so far: the store's own image addresses or the page's own previews (blob:), in order.
+  // eBay's form shows them as background pictures (uploader-thumbnails-ux__image, small sizes); those ask for eBay's
+  // 1600-pixel size ($_57) instead.
   TK.formPhotos = (doc = document) => {
     const hosts = TK.site()?.imageHosts;
     const seen = new Set();
-    return [...doc.querySelectorAll("img")]
-      .map((i) => i.currentSrc || i.src)
+    const bg = [...doc.querySelectorAll('[style*="background-image"]')].map((e) => /url\(["']?([^"')]+)["']?\)/.exec(e.getAttribute("style") || "")?.[1] || "");
+    return [...[...doc.querySelectorAll("img")].map((i) => i.currentSrc || i.src), ...bg]
+      .map((u) => (/^https:\/\/i\.ebayimg\.com\//.test(u) ? u.replace(/\$_\d+\./, "$_57.") : u))
       .filter((u) => {
         if (!u || seen.has(u)) return false;
         seen.add(u);

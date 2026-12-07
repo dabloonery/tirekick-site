@@ -514,7 +514,8 @@
   R.detailClashes = (words = "", details = []) => {
     const w = String(words).toLowerCase();
     const sizes = (t) => [...String(t).matchAll(SIZE)].map((m) => `${Number(m[1])}${m[2].toLowerCase()}`);
-    const nums = (t) => String(t).toLowerCase().match(/\b\d+[a-z]?\b/g) || [];
+    // model numbers: each run of letters and digits with a digit in it ("13", "n501" in DVD-N501, "0345a")
+    const nums = (t) => String(t).toLowerCase().match(/[a-z]*\d[a-z0-9]*/g) || [];
     const mine = { sizes: sizes(w), nums: nums(w.replace(SIZE, " ")) };
     const out = [];
     for (const [field, value] of details) {
@@ -528,7 +529,7 @@
       if (/model|series|generation|version|mpn/.test(f) && mine.nums.length) {
         const vn = nums(v.replace(SIZE, " "));
         if (vn.length && !vn.some((x) => mine.nums.includes(x))) {
-          out.push({ field, value: v, why: `Your words say ${mine.nums.join(" ")}; this says ${vn.join(" ")}.` });
+          out.push({ field, value: v, why: `Your words say ${mine.nums.join(" ").toUpperCase()}; this says ${vn.join(" ").toUpperCase()}.` });
           continue;
         }
       }
