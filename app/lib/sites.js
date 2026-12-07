@@ -20,7 +20,8 @@
    *  matches: string[],     // URL patterns for page scripts and menus (also in manifest.json)
    *  imageHosts: RegExp,    // hosts a listing photo may be fetched from for a photo check
    *  isHere: (loc: Location | URL) => boolean,
-   *  pageType: (loc: Location | URL) => "results" | "item" | "home" | "other",
+   *  pageType: (loc: Location | URL) => "results" | "item" | "home" | "sell" | "other",
+   *                         // "sell": the store's own form for listing something (a seller's page, not a buyer's)
    *  queryOf: (loc: Location | URL) => string,   // the search words in a results address
    *  itemId: (url: string) => string | undefined,
    *  itemUrl: (id: string) => string,
@@ -67,7 +68,8 @@
       isHere: (loc) => loc.hostname === "www.ebay.com",
       pageType: (loc) => {
         const path = loc.pathname;
-        return path === "/" ? "home" : path.startsWith("/itm/") ? "item" : /^\/(sch|b)\//.test(path) ? "results" : "other";
+        // The listing form: /sl/… (list, prelist, sell) and /lstng
+        return path === "/" ? "home" : path.startsWith("/itm/") ? "item" : /^\/(sch|b)\//.test(path) ? "results" : /^\/(sl|lstng)(\/|$)/.test(path) ? "sell" : "other";
       },
       queryOf: (loc) => new URLSearchParams(loc.search).get("_nkw") || "",
       itemId: (url) => url.match(/\/itm\/(?:[^/?]+\/)?(\d{9,})/)?.[1],
@@ -107,7 +109,11 @@
       matches: ["https://www.facebook.com/*"],
       imageHosts: /(^|\.)(fbcdn\.net|facebook\.com)$/,
       isHere: (loc) => loc.hostname === "www.facebook.com" && loc.pathname.startsWith("/marketplace"),
-      pageType: (loc) => (loc.pathname.startsWith("/marketplace/item/") ? "item" : "results"),
+      // Create and edit a listing are the seller's form; Your listings (/marketplace/you/selling) has nothing to look over.
+      pageType: (loc) => {
+        const path = loc.pathname;
+        return path.startsWith("/marketplace/item/") ? "item" : /^\/marketplace\/(create|edit)(\/|$)/.test(path) ? "sell" : path.startsWith("/marketplace/you/selling") ? "other" : "results";
+      },
       queryOf: (loc) => new URLSearchParams(loc.search).get("query") || "",
       itemId: (url) => url.match(/\/marketplace\/item\/(\d+)/)?.[1],
       itemUrl: (id) => `https://www.facebook.com/marketplace/item/${id}/`,
