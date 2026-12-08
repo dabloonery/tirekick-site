@@ -42,14 +42,14 @@
       note("This browser isn't letting Tirekick keep anything (a private window, or storage is full). Save a copy so nothing is lost.");
     }
   };
-  // Every find through the extension's own shape (TKShared.cleanFind), newest FIND_MAX kept.
+  // Every find through the extension's own shape (TKShared.cleanFind), newest FIND_MAX kept (bought, listed and sold always).
   const cleanAll = (all) => {
     const out = {};
     for (const [k, r] of Object.entries(all && typeof all === "object" ? all : {})) {
       const c = S.FIND_KEY.test(k) ? S.cleanFind(r) : undefined;
       if (c) out[k] = c;
     }
-    return S.applyEdit(out, { cap: { max: S.FIND_MAX, by: "a0" } });
+    return S.applyEdit(out, { cap: { max: S.FIND_MAX, by: "a0", keep: "st" } });
   };
   let finds = cleanAll(read(KEY.finds));
   const edit = (e) => {
