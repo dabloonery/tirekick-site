@@ -202,7 +202,9 @@
   //   upsert: { key: fields }  the same, making the entry if needed; a field that is itself an object
   //                            is merged one level down too (a scam code's listings from two tabs)
   //   inc:    { key: n }       add to a counter
-  //   cap:    { max, by, maxAge }  keep the newest max entries by their `by` field, none older than maxAge ms
+  //   cap:    { max, by, maxAge, keep }  keep the newest max entries by their `by` field, none older than maxAge ms;
+  //                            entries whose `keep` field is set (a find's step: bought, listed, sold) are never
+  //                            dropped to make room, so the oldest of the others go first (2026-11-28 audit item 6)
   //   clear:  true             start from nothing (storeEdit removes the record when nothing is left)
   const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   S.applyEdit = (stored, edit = {}, now = Date.now()) => {
@@ -217,11 +219,18 @@
     }
     for (const [k, n] of Object.entries(edit.inc || {})) if (Number.isFinite(n)) out[k] = (Number.isFinite(out[k]) ? out[k] : 0) + n;
     if (!edit.cap) return out;
-    const { max = Infinity, by = "a", maxAge = 0 } = edit.cap;
+    const { max = Infinity, by = "a", maxAge = 0, keep = "" } = edit.cap;
     const at = (r) => (isObj(r) && Number.isFinite(r[by]) ? r[by] : 0);
+    const kept = (r) => !!keep && isObj(r) && !!r[keep];
     let rows = Object.entries(out);
-    if (maxAge > 0) rows = rows.filter(([, r]) => now - at(r) < maxAge);
-    if (rows.length > max) rows = rows.sort((a, b) => at(a[1]) - at(b[1])).slice(-max);
+    if (maxAge > 0) rows = rows.filter(([, r]) => kept(r) || now - at(r) < maxAge);
+    if (rows.length > max) {
+      const room = Math.max(0, max - rows.filter(([, r]) => kept(r)).length);
+      const drop = new Set(rows.filter(([, r]) => !kept(r)).sort((a, b) => at(a[1]) - at(b[1])).slice(0, Math.max(0, rows.length - max)).map(([k]) => k));
+      // with more kept entries than max, every one of the others goes but no kept one does
+      if (!room) rows.forEach(([k, r]) => !kept(r) && drop.add(k));
+      rows = rows.filter(([k]) => !drop.has(k));
+    }
     return Object.fromEntries(rows);
   };
 
