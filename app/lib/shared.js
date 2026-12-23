@@ -359,6 +359,42 @@
     }
     return t;
   };
+  // One workbench (2026-12-20 tester review): a saved listing's parts and note live on its find, not on the saved
+  // record, so the panel's Saved (Reseller) and Tirekick's page show the same numbers. findFromSaved makes the find a
+  // saved listing becomes (To workbench, in either place): its title, price, the free typical price kept on it
+  // (savedSold), parts, note and the link back. benchOf finds a saved listing's find: [find key, find] or null.
+  S.findFromSaved = (k, r = {}, at = Date.now()) => {
+    const ref = S.savedSold(k, {}, r);
+    return S.cleanFind({ t: r.t || self.TKSites?.nameOf(k) || "Saved listing", ask: r.p, parts: r.parts, note: r.note, ...(ref && { sold: ref.sold, ship: ref.ship, sa: ref.at || at }), k, u: r.u, a0: at });
+  };
+  S.benchOf = (k, finds = {}) => Object.entries(finds || {}).find(([, f]) => f?.k === k) || null;
+  // Older storage and older backups kept parts and notes on saved listings (the panel's own workbench, before 0.59.1).
+  // They move to the workbench: onto the listing's find when it has one (where the find has none of its own), or onto
+  // a new find. Returns { saved, finds, moved }: saved without parts or note, finds with them. New keys from `at`.
+  S.moveBenchNotes = (saved = {}, finds = {}, at = Date.now()) => {
+    const outSaved = { ...(isObj(saved) ? saved : {}) };
+    const outFinds = { ...(isObj(finds) ? finds : {}) };
+    let moved = 0;
+    for (const [k, r] of Object.entries(outSaved)) {
+      if (!isObj(r) || (r.parts == null && !r.note)) continue;
+      const { parts, note, ...rest } = r;
+      const on = S.benchOf(k, outFinds);
+      if (on) {
+        const f = { ...on[1] };
+        if (!Number.isFinite(f.parts) && Number.isFinite(parts)) f.parts = parts;
+        if (!f.note && note) f.note = note;
+        outFinds[on[0]] = f;
+      } else {
+        const f = S.findFromSaved(k, r, at);
+        let key;
+        for (let i = 0; !key || outFinds[key]; i++) key = `f${(at + moved + i).toString(36)}`;
+        if (f) outFinds[key] = f;
+      }
+      outSaved[k] = rest;
+      moved++;
+    }
+    return { saved: outSaved, finds: outFinds, moved };
+  };
   // The typical price kept on a find, as the market TKRules.flipCall reads. null without one.
   S.findMarket = (r) => (r?.sold > 0 ? { median: r.sold, ship: r.ship || 0, n: r.n || 0, confidence: r.r ? "rough" : "fair" } : null);
   S.SHARED = ["saved", "savedSearches", "stats", "notInterested", "codeStems", "quickFilters", "panelBox", "siteHealth", "soldCache", "searchWants", "modePrefs", "photoSeen", "finds"];
@@ -448,7 +484,7 @@
   // every shared record goes through cleanBackup's checks once, so something an older version (or an older
   // restore) left behind can't break the panel. Only what changes is written.
   // Returns { set, remove, changed: [what changed] }.
-  S.STORAGE_VERSION = 5;
+  S.STORAGE_VERSION = 6;
   // The old one switch for every mark on the cards, as the switches per kind of mark (an old backup has it too).
   // Off keeps the scam marks: only the price and other marks go.
   // Whether stored settings show an AI already set up: a key, a model for another service, or a service chosen.
@@ -499,13 +535,19 @@
       set.useAI = true;
       changed.push("AI kept on");
     }
-    const present = Object.fromEntries(S.BACKUP_SETS.filter((k) => all[k] !== undefined).map((k) => [k, all[k]]));
+    // 0.59.1: one workbench. Parts and notes on saved listings move to their finds (S.moveBenchNotes).
+    let bench = null;
+    if (isObj(all.saved) && Object.values(all.saved).some((r) => isObj(r) && (r.parts != null || r.note))) {
+      bench = S.moveBenchNotes(all.saved, all.finds);
+      changed.push("parts and notes moved to the workbench");
+    }
+    const present = Object.fromEntries(S.BACKUP_SETS.filter((k) => all[k] !== undefined || (bench && k === "finds")).map((k) => [k, bench && (k === "saved" || k === "finds") ? bench[k] : all[k]]));
     const { sets } = S.cleanBackup(present);
     for (const k of Object.keys(present)) {
       if (!sets[k]) {
         remove.push(k); // not a record at all
         changed.push(k);
-      } else if (same(sets[k]) !== same(present[k])) {
+      } else if (same(sets[k]) !== same(all[k])) { // all, not present: moved parts and notes count as a change
         set[k] = sets[k];
         changed.push(k);
       }
@@ -631,7 +673,8 @@
     { key: "margin", label: "Price gap after fees (Reseller)" }, { key: "parts", label: "Parts cost" },
     { key: "net", label: "Net after parts (Reseller)" }, { key: "note", label: "Notes" }, { key: "key", label: "Listing key" },
   ];
-  S.savedRows = (saved = {}, scans = {}, { feePct = 13.6 } = {}) =>
+  // finds: the workbench, where a saved listing's parts and note live (S.benchOf).
+  S.savedRows = (saved = {}, scans = {}, { feePct = 13.6, finds = {} } = {}) =>
     Object.entries(saved || {})
       .filter(([, r]) => r && typeof r === "object")
       .sort((a, b) => (b[1].a0 || 0) - (a[1].a0 || 0))
@@ -640,6 +683,8 @@
         const use = snaps.use, flip = snaps.flip;
         const sc = use || flip || null;
         const num = (n) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : "");
+        const f = S.benchOf(key, finds)?.[1];
+        if (f) r = { ...r, parts: f.parts, note: f.note };
         return {
           store: TKSites.nameOf(key),
           title: r.t || "",
@@ -675,6 +720,7 @@
     { id: "onCraigslist", since: "0.59.0", setting: "onCraigslist", ask: { site: "onCraigslist" }, title: "Craigslist", text: "The same price checks and scam marks on the Craigslist searches and posts you open. Your browser asks once to let Tirekick read craigslist.org." },
     { id: "notifyGreat", since: "0.59.0", setting: "notifyGreat", ask: { permissions: ["notifications"] }, title: "Notifications for great finds", text: "A notification when a saved search you have open turns up a great price. Your browser asks once to allow notifications." },
     { id: "autoScan", since: "0.59.0", setting: "autoScan", needs: "useAI", title: "Scan new listings automatically", text: "New listings on a search you're looking at get their AI score as they load, up to your monthly budget." },
+    { id: "soldAuto", since: "0.59.1", setting: "soldAuto", needs: "useSoldComps", title: "Typical prices on their own", text: "Tirekick now asks eBay for sold prices only when you press Typical price. Turn this on and a search you stay on gets its typical price by itself again, from an eBay search signed in as you." },
   ];
   // What an update brought that's on already, so it needs no Turn on and the card would never name it otherwise: an
   // "Also new" list under the features to turn on, for updates from before `since` (2026-11-28 audit). Add the big
