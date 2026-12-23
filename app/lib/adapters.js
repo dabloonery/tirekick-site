@@ -212,11 +212,25 @@
   // own model or memory ("RTX 3060 Ti 8GB GDDR6", "Core i7 12700KF", "Ryzen 7 5800X3D", "LGA1700").
   const NOT_CODE =
     /^(?:\d+(?:GB|TB|MB|MHZ|GHZ|HZ|MM|CM|IN|W|V|MAH|P|K|X|PCS?|FT|LBS?|OZ)|XBOX\d+|PS\d\w*|[23]DS\w*|N64\w*|NDS\w*|GBA\w*|SNES\w*|DSI\w*|RTX\d+\w*|GTX\d+\w*|RX\d+\w*|GEN\d+|G?DDR\d\w?|LGA\d+|AM\d|\d{3,4}(?:TI|XTX?|GRE)|\d{4,5}(?:KF|KS|F|X3D|XT|GE?|H[SX]?|U|G\d|T)|MK\d+|USB\w*|HDMI\w*|4K\w*|1080P?|720P?)$/;
+  // Shapes real model numbers take and the random codes don't (2026-12-20 tester review: "KitchenAid Artisan Stand
+  // Mixer KSM150PS" and "Sony A7III" read as scam codes). The codes seen are a letter or two mixed with digits
+  // ("M2465", "U2X503", "K7Q2", "K9F21"), or a word of the title cut short ("Peloton bike PELO77X").
+  // - A version in Roman numerals after the digits: "A7III", "RX100VII", "A7RIV" (II to VII, not a lone V).
+  // - Two to four letters, three or more digits, then at most three letters and a digit: "KSM150PS", "DCD771C2",
+  //   "WH1000XM", "CFI1015B". Not when the letters start another word of the title, as "PELO" does "Peloton".
+  TK.modelShaped = (code, words = []) => {
+    if (/^[A-Z]{1,3}\d{1,4}[A-Z]?(?:II|III|IV|VI|VII)$/.test(code)) return true; // not a lone V: "Y8WV" is a code
+    const m = code.match(/^([A-Z]{2,4})\d{3,}[A-Z]{0,3}\d?$/);
+    if (!m) return false;
+    const stem = m[1].toLowerCase();
+    return !words.some((w) => w.toLowerCase().startsWith(stem) && w.length > stem.length);
+  };
   TK.titleCode = (title) => {
     const words = (title || "").trim().split(/\s+/);
     if (words.length < 3) return "";
     const last = words.at(-1).replace(/^[#([]+|[)\].,!]+$/g, "");
     if (!/^[A-Z0-9]{4,8}$/.test(last) || !/[A-Z]/.test(last) || !/\d/.test(last) || NOT_CODE.test(last)) return "";
+    if (TK.modelShaped(last, words.slice(0, -1))) return "";
     // Labeled as what it is: "Apple iPod Shuffle 2nd Gen 1GB Model A1204", "… P/N: 0F27003".
     if (/^(?:model|mpn|p\/n|pn|part|sku)[:#]?$/i.test(words.at(-2).replace(/^#$/, "") || "") || /^(?:model|part|p\/n)\s*#?:?$/i.test(words.slice(-3, -1).join(" "))) return "";
     return last;
