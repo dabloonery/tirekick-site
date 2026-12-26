@@ -128,7 +128,7 @@
   // each leaves you. Add to workbench keeps it as Listed, as on the computer.
   const sellQ = $("#sell-q"), sellSold = $("#sell-sold"), sellPaid = $("#sell-paid"), sellLocal = $("#sell-local");
   const sellAsks = $("#sell-asks"), sellOut = $("#sell-out");
-  // Your AI's estimate, for the words it was asked about: shown as a hint beside Sells for, never put in it, with the
+  // Your AI's estimate, for the words it was asked about: shown as a hint beside Typical price, never put in it, with the
   // real sales a tap away. You type the price (docs/ROADMAP.md, sell helper: every price from real sales).
   let estimated = null;
   const drawEst = (q) => {
@@ -140,9 +140,9 @@
       h("b", {}, `Your AI's estimate: about ${money(e.typical)}`),
       e.high > e.low ? ` (usually ${money(e.low)} to ${money(e.high)})` : "",
       e.sure === "partly" ? ", and it isn't sure of this exact one" : "",
-      `. ${e.why ? e.why.replace(/\.?$/, ". ") : ""}It's not from real sales, so it doesn't go in Sells for. `,
+      `. ${e.why ? e.why.replace(/\.?$/, ". ") : ""}It's not from real sales, so it doesn't go in Typical price. `,
       h("a", { href: soldUrl(q), target: "_blank", rel: "noopener noreferrer" }, "See its eBay sales"),
-      " and type the middle one in Sells for."
+      " and type the middle one in Typical price."
     );
   };
   const drawSell = () => {
@@ -185,7 +185,7 @@
   $("#sell-form").addEventListener("submit", (e) => e.preventDefault());
 
   // ---------- your own AI (ai.js) ----------
-  // Off until you save a Claude API key. Then Sell something has Estimate with your AI (a labeled hint beside Sells for) and
+  // Off until you save a Claude API key. Then Sell something has Estimate with your AI (a labeled hint beside Typical price) and
   // From a photo (fills the words, never a price).
   const AI = self.TKPhoneAI;
   const aiNote = (t) => ($("#sell-ai-note").textContent = t);
@@ -244,7 +244,7 @@
       estimated = null;
       sellSold.value = "";
       drawSell();
-      aiNote(`Named from your photo${r.sure === "partly" ? ", but it isn't sure of the exact model: add the brand, model and size if you know them" : ": check it's the exact model"}.${r.details.length ? ` It noticed: ${r.details.join("; ")}.` : ""}`);
+      aiNote(`Named from your photo${r.sure === "partly" ? ", but it isn't sure of the exact model: add the brand, model, and size if you know them" : ": check it's the exact model"}.${r.details.length ? ` It noticed: ${r.details.join("; ")}.` : ""}`);
     });
   });
   $("#ai-save").addEventListener("click", () => {
@@ -386,7 +386,7 @@
         st === "sold" ? h("label", {}, "Sold for $", boxes.out) : null,
         h("label", {}, "Parts $", boxes.parts)
       ),
-      h("div", { class: "acts" }, st ? h("span") : h("button", { type: "button", class: "link", onclick: (e) => copyText(e.currentTarget, R.sellerQuestions(r.t), "Questions copied") }, "Copy questions"), remove)
+      h("div", { class: "acts" }, st ? h("span") : h("button", { type: "button", class: "link", onclick: (e) => copyText(e.currentTarget, R.sellerQuestions(r.t), "Questions copied") }, "Copy questions for the seller"), remove)
     );
   };
   const drawBench = () => {
