@@ -361,7 +361,7 @@
   };
   // One workbench (2026-12-20 tester review): a saved listing's parts and note live on its find, not on the saved
   // record, so the panel's Saved (Reseller) and Tirekick's page show the same numbers. findFromSaved makes the find a
-  // saved listing becomes (To workbench, in either place): its title, price, the free typical price kept on it
+  // saved listing becomes (Add to workbench, in either place): its title, price, the free typical price kept on it
   // (savedSold), parts, note and the link back. benchOf finds a saved listing's find: [find key, find] or null.
   S.findFromSaved = (k, r = {}, at = Date.now()) => {
     const ref = S.savedSold(k, {}, r);
@@ -601,7 +601,7 @@
     const drops = alerts.filter((a) => a.kind === "drop").length;
     const deals = alerts.filter((a) => a.kind === "deal").length;
     const greats = alerts.filter((a) => a.kind === "great").length;
-    const bits = [greats && `${greats} saved search${greats === 1 ? "" : "es"} had a great find`, drops && `${drops} saved listing${drops === 1 ? "" : "s"} got cheaper`, deals && `${deals} saved search${deals === 1 ? "" : "es"} had listings at your price`].filter(Boolean);
+    const bits = [greats && `${greats} saved search${greats === 1 ? "" : "es"} had a great deal`, drops && `${drops} saved listing${drops === 1 ? "" : "s"} got cheaper`, deals && `${deals} saved search${deals === 1 ? "" : "es"} had listings at your price`].filter(Boolean);
     return bits.join("; ");
   };
 
@@ -669,8 +669,8 @@
     { key: "store", label: "Store" }, { key: "title", label: "Title" }, { key: "link", label: "Link" },
     { key: "p0", label: "Price when saved" }, { key: "p", label: "Price now" }, { key: "change", label: "Change" },
     { key: "saved", label: "Saved on" }, { key: "seen", label: "Last seen" },
-    { key: "score", label: "Score" }, { key: "verdict", label: "Verdict" }, { key: "sold", label: "Sold median" },
-    { key: "margin", label: "Price gap after fees (Reseller)" }, { key: "parts", label: "Parts cost" },
+    { key: "score", label: "Score" }, { key: "verdict", label: "Verdict" }, { key: "sold", label: "Typical price" },
+    { key: "margin", label: "Profit after fees (Reseller)" }, { key: "parts", label: "Parts cost" },
     { key: "net", label: "Net after parts (Reseller)" }, { key: "note", label: "Notes" }, { key: "key", label: "Listing key" },
   ];
   // finds: the workbench, where a saved listing's parts and note live (S.benchOf).
@@ -716,19 +716,19 @@
   //   ({ site } for an opt-in store, resolved through lib/sites.js; { permissions } for an API).
   // - needs: another setting it's no use without (autoScan needs the AI on); it isn't listed while that's off.
   S.NEW_FEATURES = [
-    { id: "chatCheck", since: "0.59.0", setting: "chatCheck", title: "Scam lines in Marketplace chats", text: "A warning above a Messenger chat that asks for a verification code, money first or a payment trick. Read on your screen only; nothing in a chat is kept or sent anywhere." },
+    { id: "chatCheck", since: "0.59.0", setting: "chatCheck", title: "Scam lines in Marketplace chats", text: "A warning above a Messenger chat that asks for a verification code, money first, or a payment trick. Read on your screen only; nothing in a chat is kept or sent anywhere." },
     { id: "onCraigslist", since: "0.59.0", setting: "onCraigslist", ask: { site: "onCraigslist" }, title: "Craigslist", text: "The same price checks and scam marks on the Craigslist searches and posts you open. Your browser asks once to let Tirekick read craigslist.org." },
-    { id: "notifyGreat", since: "0.59.0", setting: "notifyGreat", ask: { permissions: ["notifications"] }, title: "Notifications for great finds", text: "A notification when a saved search you have open turns up a great price. Your browser asks once to allow notifications." },
+    { id: "notifyGreat", since: "0.59.0", setting: "notifyGreat", ask: { permissions: ["notifications"] }, title: "Notifications for great deals", text: "A notification when a saved search you have open turns up a great price. Your browser asks once to allow notifications." },
     { id: "autoScan", since: "0.59.0", setting: "autoScan", needs: "useAI", title: "Scan new listings automatically", text: "New listings on a search you're looking at get their AI score as they load, up to your monthly budget." },
-    { id: "soldAuto", since: "0.59.1", setting: "soldAuto", needs: "useSoldComps", title: "Typical prices on their own", text: "Tirekick now asks eBay for sold prices only when you press Typical price. Turn this on and a search you stay on gets its typical price by itself again, from an eBay search signed in as you." },
+    { id: "soldAuto", since: "0.59.1", setting: "soldAuto", needs: "useSoldComps", title: "Typical prices on their own", text: "Tirekick now asks eBay for sold prices only when you press **Look up typical price**. Turn this on and a search you stay on gets its typical price by itself again, from an eBay search signed in as you." },
   ];
   // What an update brought that's on already, so it needs no Turn on and the card would never name it otherwise: an
   // "Also new" list under the features to turn on, for updates from before `since` (2026-11-28 audit). Add the big
   // things that ship on.
   S.ALSO_NEW = [
-    { since: "0.59.0", title: "Workbench and flip check", text: "On Tirekick's page (the toolbar icon, away from a store): look a thing up for the most to pay for the profit you want, then keep track of what you bought, listed and sold." },
+    { since: "0.59.0", title: "Workbench and flip check", text: "On Tirekick's page (the toolbar icon, away from a store): look a thing up for the most to pay for the profit you want, then keep track of what you bought, listed, and sold." },
     { since: "0.59.0", title: "Sell something", text: "Also on Tirekick's page: what to ask for something you're selling, your own or bought to resell, from what it sold for on eBay." },
-    { since: "0.59.0", title: "Pause on store pages", text: "One switch clears Tirekick off eBay, Marketplace and Craigslist: at the top of the toolbar popup, the pause button on the panel, or the icon's right-click menu." },
+    { since: "0.59.0", title: "Pause on store pages", text: "One switch clears Tirekick off eBay, Marketplace, and Craigslist: at the top of the toolbar popup, the pause button on the panel, or the icon's right-click menu." },
   ];
   // The ALSO_NEW entries an update from `from` to `to` brought.
   S.alsoNew = (from, to) => (from && S.versionCmp(from, to) < 0 ? S.ALSO_NEW.filter((f) => S.versionCmp(f.since, from) > 0 && S.versionCmp(f.since, to) <= 0) : []);
@@ -758,6 +758,9 @@
     }
     return { permissions: f.ask.permissions };
   };
+  // Text for an element's children, with **button names** in bold: el.replaceChildren(...TKShared.strong(text)).
+  S.strong = (text) =>
+    String(text).split("**").map((t, i) => (i % 2 ? Object.assign(document.createElement("strong"), { textContent: t }) : t));
   // The listed features still waiting: not turned on, and not needing a setting that's off. `settings` holds the
   // stored values (a missing one is off: every feature here defaults to off).
   S.pendingFeatures = (ids, settings = {}) =>

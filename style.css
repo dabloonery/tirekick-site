@@ -6,20 +6,20 @@
   color-scheme: dark;
   --navy: #1A2B4C; --orange: #FF8F3A;
   --paper: #1C2433; --paper-2: #161D29; --raise: #232D3F; --ink: #EDF0F5; --muted: #A8B1C2; --rule: #2D3749; --tint: #161D29;
-  --accent: #FF8F3A; --btn: #FF8F3A; --on-btn: #1A2B4C;
+  --accent: #FF8F3A; --btn: #FF8F3A; --on-btn: #1A2B4C; --badge: #FFFFFF; --on-badge: #1A2B4C;
   --v-great: #5FE39A; --v-good: #C3EA6E; --v-fair: #FFE16B; --v-pass: #A9B5CB; --v-suspicious: #FF8A80;
   --dot-great: #3BDB7E; --dot-good: #B6E35A; --dot-fair: #FFE04A; --dot-pass: #7D8BA6; --dot-suspicious: #FF6A5E;
   --good-bg: #3BDB7E; --good-fg: #1A2B4C; --warn-bg: #FF8A80; --warn-fg: #1A2B4C; --new-bg: #FF8F3A; --new-fg: #1A2B4C;
   --shadow: 0 0 0 1px rgba(255,255,255,.04), 0 18px 44px -12px rgba(5,10,25,.75);
   --ui: "TK Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --display: "TK Display", "Arial Narrow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --tread: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(0.00%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(16.36%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(32.73%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(49.09%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(65.45%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(81.82%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(98.18%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(114.55%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(130.91%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(147.27%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(163.64%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(180.00%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(196.36%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(212.73%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(229.09%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(245.45%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(261.82%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(278.18%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(294.55%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(310.91%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(327.27%2050%2050)%22%2F%3E%3Cpath%20d%3D%22M50%207.70L53.60%2012.50%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate(343.64%2050%2050)%22%2F%3E%3C%2Fsvg%3E");
+  --tread: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cpath%20d%3D%22M52.59%203.67L57.00%208.59L52.10%2012.46L55.49%2012.80L60.73%209.39L56.78%204.10ZM66.78%206.74L69.46%2012.78L63.60%2014.94L66.72%2016.32L72.75%2014.70L70.63%208.44ZM79.33%2014.04L80.01%2020.61L73.76%2020.86L76.31%2023.14L82.55%2023.45L82.46%2016.85ZM89.00%2024.86L87.62%2031.33L81.61%2029.63L83.32%2032.58L89.16%2034.81L91.12%2028.50ZM94.86%2038.15L91.55%2043.86L86.35%2040.40L87.07%2043.73L91.93%2047.66L95.75%2042.26ZM96.33%2052.59L91.41%2057.00L87.54%2052.10L87.20%2055.49L90.61%2060.73L95.90%2056.78ZM93.26%2066.78L87.22%2069.46L85.06%2063.60L83.68%2066.72L85.30%2072.75L91.56%2070.63ZM85.96%2079.33L79.39%2080.01L79.14%2073.76L76.86%2076.31L76.55%2082.55L83.15%2082.46ZM75.14%2089.00L68.67%2087.62L70.37%2081.61L67.42%2083.32L65.19%2089.16L71.50%2091.12ZM61.85%2094.86L56.14%2091.55L59.60%2086.35L56.27%2087.07L52.34%2091.93L57.74%2095.75ZM47.41%2096.33L43.00%2091.41L47.90%2087.54L44.51%2087.20L39.27%2090.61L43.22%2095.90ZM33.22%2093.26L30.54%2087.22L36.40%2085.06L33.28%2083.68L27.25%2085.30L29.37%2091.56ZM20.67%2085.96L19.99%2079.39L26.24%2079.14L23.69%2076.86L17.45%2076.55L17.54%2083.15ZM11.00%2075.14L12.38%2068.67L18.39%2070.37L16.68%2067.42L10.84%2065.19L8.88%2071.50ZM5.14%2061.85L8.45%2056.14L13.65%2059.60L12.93%2056.27L8.07%2052.34L4.25%2057.74ZM3.67%2047.41L8.59%2043.00L12.46%2047.90L12.80%2044.51L9.39%2039.27L4.10%2043.22ZM6.74%2033.22L12.78%2030.54L14.94%2036.40L16.32%2033.28L14.70%2027.25L8.44%2029.37ZM14.04%2020.67L20.61%2019.99L20.86%2026.24L23.14%2023.69L23.45%2017.45L16.85%2017.54ZM24.86%2011.00L31.33%2012.38L29.63%2018.39L32.58%2016.68L34.81%2010.84L28.50%208.88ZM38.15%205.14L43.86%208.45L40.40%2013.65L43.73%2012.93L47.66%208.07L42.26%204.25Z%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
     --paper: #FFFFFF; --paper-2: #F3F6FB; --raise: #FFFFFF; --ink: #1A2B4C; --muted: #4F5D78; --rule: #DCE3EE; --tint: #FFF1E4;
-    --accent: #B04E0E; --btn: #FF8F3A; --on-btn: #1A2B4C;
+    --accent: #B04E0E; --btn: #FF8F3A; --on-btn: #1A2B4C; --badge: #1A2B4C; --on-badge: #FFFFFF;
     --v-great: #12703C; --v-good: #4D6B05; --v-fair: #7D5C00; --v-pass: #5B6780; --v-suspicious: #B42318;
     --dot-great: #3CC47E; --dot-good: #9FD24F; --dot-fair: #F5C93A; --dot-pass: #AEB8C9; --dot-suspicious: #F06A5D;
     --good-bg: #3CC47E; --good-fg: #10261A; --warn-bg: #F06A5D; --warn-fg: #2A0F0B; --new-bg: #FF8F3A; --new-fg: #1A2B4C;
@@ -40,7 +40,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.08; l
 /* ---------- header ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand img { width: 36px; height: 36px; border-radius: 8px; }
+.brand img { width: 36px; height: 36px; border-radius: 4px; }
 .wordmark { font: 800 28px/1 var(--display); letter-spacing: -.02em; }
 .wm-i { position: relative; display: inline-block; }
 .wm-i::after { content: ""; position: absolute; left: 50%; top: .075em; width: .19em; height: .19em; margin-left: -.095em; border-radius: 50%; background: var(--orange); }
@@ -85,15 +85,16 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.08; l
 .verdict::before { content: ""; display: inline-block; width: .85em; height: .85em; margin-right: .3em; vertical-align: -.06em; background: currentColor;
   -webkit-mask: var(--glyph) center/contain no-repeat; mask: var(--glyph) center/contain no-repeat; }
 
-.dot { --mk: color-mix(in srgb, var(--d) 60%, #1A2B4C); position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--d); color: #1A2B4C;
-  display: grid; place-items: center; font: 800 17px/1 var(--display); }
-.dot::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(var(--mk) calc((var(--lit) - .5) * 16.3636deg), color-mix(in srgb, var(--mk) 36%, transparent) 0);
+/* the score: a tire seen from the front, one lit chevron per 5 points (T.dotCss in lib/theme.js) */
+.dot { --face: var(--d); --rubber: color-mix(in srgb, var(--muted) 32%, #1A2B4C); position: relative; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--face) radial-gradient(closest-side, var(--face) 67%, var(--rubber) 69%); color: #1A2B4C; display: grid; place-items: center; font: 800 17px/1 var(--display); }
+.dot::before { content: ""; position: absolute; inset: 0; background: conic-gradient(var(--d) calc(var(--lit) * 18deg), transparent 0);
   -webkit-mask: var(--tread) center/100% 100% no-repeat; mask: var(--tread) center/100% 100% no-repeat; }
 .dot > span { position: relative; }
-[data-v="pass"] .dot { --mk: var(--d); background: var(--paper-2); box-shadow: inset 0 0 0 2px var(--d); color: var(--muted); }
+[data-v="pass"] .dot { --face: var(--paper-2); --rubber: var(--d); color: var(--muted); }
+[data-v="pass"] .dot::before { --d: var(--paper-2); }
 [data-v="suspicious"] .dot::after { content: "!"; position: absolute; top: -3px; right: -3px; width: 17px; height: 17px; border-radius: 50%;
-  background: #1A2B4C; color: #fff; box-shadow: 0 0 0 2px var(--paper-2); font: 800 12px/17px var(--ui); text-align: center; }
+  background: var(--badge); color: var(--on-badge); box-shadow: 0 0 0 2px var(--paper-2); font: 800 12px/17px var(--ui); text-align: center; }
 @media (forced-colors: active) { .dot { background: none; border: 2px solid CanvasText; } .dot::before { display: none; } }
 @media (max-width: 420px) { .row { grid-template-columns: 40px 1fr auto; gap: 10px; } .dot { width: 40px; height: 40px; font-size: 15px; } }
 
@@ -130,7 +131,6 @@ section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
 .cols.four { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1020px) { .cols.four { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .cols.four { grid-template-columns: 1fr; } }
-.card[data-c] { border-top: 6px solid var(--c); }
 .card[data-c] .tag { color: var(--ct); }
 .card[data-c] li::marker { color: var(--c); }
 [data-c="great"] { --c: var(--dot-great); --ct: var(--v-great); }
@@ -149,7 +149,7 @@ section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
 .band > .wrap > p.sub.small { font-size: 16px; }
 
 /* ---------- the help page ---------- */
-.contact { background: var(--paper-2); border: 1px solid var(--rule); border-left: 4px solid var(--orange); border-radius: 12px; padding: 18px 22px; }
+.contact { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; }
 .contact b, .contact span { display: block; }
 .contact span { color: var(--muted); }
 .steps { padding-left: 1.3em; }
@@ -181,11 +181,10 @@ kbd { font: 600 14px/1 var(--ui); padding: 2px 6px; border: 1px solid var(--line
 .card .icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px;
   background: var(--c); color: var(--navy); font: 800 20px/1 var(--display); }
 .card[data-c] { background: color-mix(in srgb, var(--c) 14%, var(--paper)); border-color: color-mix(in srgb, var(--c) 40%, var(--rule)); }
-.card[data-c] { border-top-color: var(--c); }
 .band.tint { background: var(--tint); }
 .cols.two { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .cols.two { grid-template-columns: 1fr; } }
-.mode { background: var(--paper); border: 1px solid var(--rule); border-top: 8px solid var(--c); border-radius: 16px; padding: 26px; }
+.mode { background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; padding: 26px; }
 .mode h3 { font-size: 26px; margin: 10px 0 6px; }
 .mode > p { color: var(--muted); margin: 0 0 18px; }
 .mode-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--c); color: var(--navy); font: 800 13px/1 var(--ui); letter-spacing: .05em; text-transform: uppercase; }
@@ -210,7 +209,7 @@ footer a { color: var(--muted); display: inline-block; padding: 4px 0; } /* a 24
 .doc h1 { font-size: clamp(36px, 6vw, 56px); }
 .doc .date { color: var(--muted); margin: 10px 0 28px; }
 .doc h2 { font-size: 28px; margin: 48px 0 12px; }
-.doc .short { background: var(--paper-2); border: 1px solid var(--rule); border-left: 4px solid var(--orange); border-radius: 12px; padding: 18px 22px; }
+.doc .short { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; }
 .doc li { margin: 8px 0; }
 .table { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 12px; }
 .table table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }

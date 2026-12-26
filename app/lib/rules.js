@@ -105,7 +105,7 @@
     const left = named.split(" ").filter((w) => w && !VEHICLE_DESC.test(w));
     return left.length <= (strong ? 2 : 1);
   };
-  R.VEHICLE_NOTE = "Tirekick doesn't price cars, trucks, motorcycles or boats: a vehicle's worth turns on its year, mileage, trim and title, and eBay's few sales of them would mislead. Check a vehicle price guide. The scam marks still work.";
+  R.VEHICLE_NOTE = "Tirekick doesn't price cars, trucks, motorcycles, or boats: a vehicle's worth turns on its year, mileage, trim, and title, and eBay's few sales of them would mislead. Check a vehicle price guide. The scam marks still work.";
 
   // ---------- the Marketplace chat you have open (opt in: the "chatCheck" setting) ----------
   // The lines scammers send once you message them, which a listing's own text rarely says: a verification code
@@ -117,7 +117,7 @@
     ["asks for a verification code", /\b(?:verification|verify|confirmation|security|6[\s-]?digit|six[\s-]digit)\s+code\b|\b(?:send|give|tell|read)\s+(?:me\s+)?(?:the|that|this|your)\s+(?:\d[\s-]?digit\s+)?code\b|\bcode\s+(?:i|google|facebook)\s+(?:just\s+)?(?:sent|texted)\b/i],
     ["asks for money before you see it", /(?<!\b(?:no|without|don'?t\s+(?:need|want|take)|do\s+not\s+(?:need|want|take)|not\s+asking\s+for)\s+(?:a\s+|any\s+)?)\bdeposit\b(?!\s+(?:needed|required|necessary))(?![^.!?\n]{0,30}\b(?:back|returned|refund))|\bpay\s+(?:me\s+)?(?:first|upfront|up\s+front|in\s+advance|before\s+(?:you|we|i|pick|meet|see))|\bsend\s+(?:me\s+)?(?:half|the\s+money|the\s+payment|payment|money)\s+(?:first|now|before|to\s+hold)|\bto\s+hold\s+it\s+for\s+you\b/i],
     ["mentions a payment trick", /\bzelle\b[^.!?\n]{0,60}\b(?:business|upgrade|limit)\b|\b(?:business|upgrade)\b[^.!?\n]{0,40}\bzelle\b|\boverpa(?:y|id|yment)\b|\brefund\s+(?:me\s+)?the\s+(?:difference|extra|balance)\b|\b(?:invoice|payment\s+request)\b[^.!?\n]{0,40}\b(?:e-?mail|paypal)\b|\b(?:e-?mail|paypal)\b[^.!?\n]{0,40}\binvoice\b|\b(?:cashier'?s?|certified)\s+check\b|\bgift\s?cards?\b/i],
-    ["mentions a courier, an agent or a delivery fee", /\b(?:courier|shipping\s+(?:agent|company)|my\s+(?:agent|mover|movers))\b[^.!?\n]{0,60}\b(?:pick|collect|deliver|bring|ship)|\bi(?:'m|\s+am)\s+(?:out\s+of\s+(?:town|state|the\s+country)|away|deployed|offshore|at\s+sea|working\s+abroad)\b[^.!?\n]{0,80}\b(?:ship|deliver|courier|send\s+it)|\b(?:delivery|shipping|insurance)\s+fee\b/i],
+    ["mentions a courier, an agent, or a delivery fee", /\b(?:courier|shipping\s+(?:agent|company)|my\s+(?:agent|mover|movers))\b[^.!?\n]{0,60}\b(?:pick|collect|deliver|bring|ship)|\bi(?:'m|\s+am)\s+(?:out\s+of\s+(?:town|state|the\s+country)|away|deployed|offshore|at\s+sea|working\s+abroad)\b[^.!?\n]{0,80}\b(?:ship|deliver|courier|send\s+it)|\b(?:delivery|shipping|insurance)\s+fee\b/i],
     ["wants to move to another app", /\bwhats\s?app\b|\btelegram\b|\bsignal\s+app\b|\bwechat\b|\btext\s+me\s+(?:at|on)\b/i],
   ];
   R.chatSigns = (text = "") => {
@@ -373,9 +373,9 @@
     const t = String(title).trim().replace(/\s+/g, " ").slice(0, 80);
     const powered = R.POWERED.test(t);
     const qs = [
-      powered ? "Does everything work? Could you send a photo of it switched on?" : "Is there any damage, wear or repairs I should know about?",
-      powered ? "Is anything not working, missing or repaired?" : null,
-      "What comes with it? Anything missing, like parts, cables, a case or the box?",
+      powered ? "Does everything work? Could you send a photo of it switched on?" : "Is there any damage, wear, or repairs I should know about?",
+      powered ? "Is anything not working, missing, or repaired?" : null,
+      "What comes with it? Anything missing, like parts, cables, a case, or the box?",
       "How long have you had it, and why are you selling?",
       "Could you send a photo of the model or serial number label?",
       "Can I see it working, or look it over, before I pay?",
@@ -386,7 +386,7 @@
     "Meet somewhere public in daylight, such as a police station's safe exchange spot. Bring someone if you can.",
     "Look it over and see it working before you pay. Check the model and serial number match the listing.",
     "Pay when you have it in hand: cash, or a payment app with purchase protection. Never ahead, never by gift card or wire.",
-    "Keep the chat on the site. Don't move to text, email or another app, and never share a code someone texts you.",
+    "Keep the chat on the site. Don't move to text, email, or another app, and never share a code someone texts you.",
     "Walk away if the story changes, the price drops a lot for no reason, or you're being rushed.",
   ];
   R.safetyText = () => `Before you meet:\n${R.SAFETY.map((s) => `- ${s}`).join("\n")}`;
@@ -468,20 +468,20 @@
   const ASKS = [
     [/\b(?:iphone|galaxy|pixel|oneplus|motorola|moto g)\b/i, ["The exact model (a 13 or a 13 Pro, say)", "Storage (GB)", "Unlocked or tied to a carrier", "Battery health, if it shows it"]],
     [/\b(?:ipad|tablet|kindle|surface)\b/i, ["The exact model or generation", "Storage (GB)", "Wi-Fi only or cellular"]],
-    [/\b(?:console|switch|playstation|ps[345]|xbox|wii|game ?boy|3ds|ds lite|steam deck)\b/i, ["The exact model (original, Lite, OLED, Slim, Pro…)", "Storage", "Controllers, cables and games included"]],
+    [/\b(?:console|switch|playstation|ps[345]|xbox|wii|game ?boy|3ds|ds lite|steam deck)\b/i, ["The exact model (original, Lite, OLED, Slim, Pro…)", "Storage", "Controllers, cables, and games included"]],
     [/\b(?:laptop|macbook|notebook|chromebook|thinkpad|desktop|imac|mac mini|computer|pc)\b/i, ["The processor or chip, and the year", "Memory (RAM) and storage", "Battery cycles or health"]],
     [/\b(?:gpu|graphics card|rtx|gtx|radeon|rx \d)\b/i, ["The exact card (a 3060 or a 3060 Ti, say) and its memory"]],
     [/\b(?:camera|dslr|mirrorless|canon|nikon|sony a\d|fujifilm|pentax|minolta|olympus|leica|polaroid|gopro|lens)\b/i, ["Body only or with a lens (which one)", "The shutter count, if you can see it"]],
     [/\b(?:watch|garmin|fitbit)\b/i, ["The model and size (mm)", "GPS only or cellular"]],
     [/\b(?:airpods|headphones|earbuds|beats|bose)\b/i, ["The exact model or generation", "The case and charger included"]],
-    [BIKE_ASK, ["The brand, model and frame size", "The year, if you know it"]],
-    [CLOTHES, ["The brand", "The size", "How worn: new with tags, like new or used"]],
+    [BIKE_ASK, ["The brand, model, and frame size", "The year, if you know it"]],
+    [CLOTHES, ["The brand", "The size", "How worn: new with tags, like new, or used"]],
   ];
   R.sellAsks = (title = "") => {
     const t = String(title);
     // a bike's questions are for a bike, not a bike light or helmet
     const found = ASKS.find(([re]) => re.test(t) && (re !== BIKE_ASK || R.bulky(t)));
-    return [...(found ? found[1] : ["The brand and exact model, if it has one"]), "Does everything work? Anything broken, worn or repaired?", "What comes with it (box, cables, accessories)?"];
+    return [...(found ? found[1] : ["The brand and exact model, if it has one"]), "Does everything work? Anything broken, worn, or repaired?", "What comes with it (box, cables, accessories)?"];
   };
   // Photos to take and what to say in the listing: the buyer's questions answered up front (R.sellerQuestions from the
   // other side), so fewer messages and fewer returns. Templates, your AI isn't used.
@@ -1857,10 +1857,10 @@
   // What to tell you about it, in a sentence ("" when there's nothing to say).
   R.healthNote = (hl, siteName) =>
     hl.level === "broken"
-      ? `${siteName} changed this page and Tirekick can't read its listings (${hl.links} on the page, none read). Scores, marks and filters won't work here until it's fixed.`
+      ? `${siteName} changed this page and Tirekick can't read its listings (${hl.links} on the page, none read). Scores, marks, and filters won't work here until it's fixed.`
       : hl.level === "partial"
-        ? `${siteName} may have changed this page: Tirekick read ${hl.items} of the ${hl.links} listings on it. The rest get no marks, filters or scores.`
+        ? `${siteName} may have changed this page: Tirekick read ${hl.items} of the ${hl.links} listings on it. The rest get no marks, filters, or scores.`
         : hl.level === "prices"
-          ? `${siteName} may have changed this page: Tirekick read ${hl.items} listings but found a price on only ${hl.priced}. Deals, price filters and sold-price comparisons need it.`
+          ? `${siteName} may have changed this page: Tirekick read ${hl.items} listings but found a price on only ${hl.priced}. Deals, price filters, and sold-price comparisons need it.`
           : "";
 })();
